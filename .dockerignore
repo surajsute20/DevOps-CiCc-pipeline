@@ -1,0 +1,13 @@
+.git
+.github
+tests
+k8s
+monitoring
+*.db
+__pycache__
+*.pyc
+test-results.xml
+README.md
+INTERVIEW_GUIDE.md
+Jenkinsfile
+docker-compose*.yml

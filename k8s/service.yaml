@@ -1,0 +1,17 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: shoppulse-service
+  namespace: shoppulse
+  labels:
+    app: shoppulse
+spec:
+  type: NodePort
+  selector:
+    app: shoppulse
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8080
+      nodePort: 30080
+      protocol: TCP

@@ -1,0 +1,48 @@
+services:
+  shoppulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        APP_VERSION: "1.0.0"
+    container_name: shoppulse-app
+    ports:
+      - "8080:8080"
+    environment:
+      ENVIRONMENT: "docker-compose"
+      APP_VERSION: "1.0.0"
+      DB_PATH: "/data/shoppulse.db"
+    volumes:
+      - shoppulse_data:/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/healthz', timeout=2)"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+
+  prometheus:
+    image: prom/prometheus:v2.54.1
+    container_name: shoppulse-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      - shoppulse
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:11.2.0
+    container_name: shoppulse-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin_change_me
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  shoppulse_data:

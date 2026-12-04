@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShopPulse | Cloud-Native Order &amp; DevOps Telemetry</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121c31;
+      --border: #22304d;
+      --text: #e6edf7;
+      --muted: #93a4c3;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      color: var(--accent);
+    }
+    .badge.ok { color: var(--green); border-color: rgba(34, 197, 94, 0.35); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .label { color: var(--muted); font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .value { font-size: 1.7rem; font-weight: 700; margin-top: 6px; }
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+    h2 { font-size: 1.08rem; margin-bottom: 14px; }
+    label { display: block; font-size: 0.85rem; color: var(--muted); margin: 10px 0 4px; }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1220;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+    button {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #07111e;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--amber);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+    }
+    button:hover { opacity: 0.92; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--accent);
+    }
+    .pill.DELIVERED { background: rgba(34, 197, 94, 0.15); color: var(--green); }
+    .pill.PROCESSING { background: rgba(245, 158, 11, 0.15); color: var(--amber); }
+    .status-msg { margin-top: 10px; font-size: 0.85rem; color: var(--muted); min-height: 20px; }
+    .links { margin-top: 16px; display: flex; gap: 14px; flex-wrap: wrap; font-size: 0.85rem; }
+    .links a { color: var(--accent); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>ShopPulse Order &amp; Telemetry Platform</h1>
+        <p class="subtitle">Jenkins CI/CD &bull; Docker Multi-Stage &bull; Kubernetes HPA Auto-Scaling &bull; Prometheus</p>
+      </div>
+      <div class="badges">
+        <span class="badge ok" id="healthBadge">Health: Checking...</span>
+        <span class="badge" id="podBadge">Pod: -</span>
+        <span class="badge" id="versionBadge">Version: -</span>
+      </div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="label">Total Orders</div>
+        <div class="value" id="totalOrders">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Total Revenue</div>
+        <div class="value" id="totalRevenue">-</div>
+      </div>
+      <div class="card">
+        <div class="label">HTTP Requests</div>
+        <div class="value" id="totalRequests">-</div>
+      </div>
+      <div class="card">
+        <div class="label">Service Uptime</div>
+        <div class="value" id="uptime">-</div>
+      </div>
+    </section>
+
+    <div class="layout">
+      <div>
+        <div class="card" style="margin-bottom: 16px;">
+          <h2>Create Real-Time Order</h2>
+          <form id="orderForm">
+            <label for="customerName">Customer Name</label>
+            <input id="customerName" required placeholder="e.g. Neha Kulkarni" />
+            <label for="productSku">Product SKU</label>
+            <input id="productSku" required value="K8S-CLUSTER-PACK" />
+            <label for="quantity">Quantity</label>
+            <input id="quantity" type="number" min="1" value="2" required />
+            <label for="unitPrice">Unit Price (USD)</label>
+            <input id="unitPrice" type="number" min="1" step="0.5" value="99" required />
+            <button type="submit">Submit Order</button>
+          </form>
+          <div class="status-msg" id="orderStatus"></div>
+        </div>
+
+        <div class="card">
+          <h2>Kubernetes HPA Load Demo</h2>
+          <p class="subtitle">Trigger controlled CPU load to watch Kubernetes HorizontalPodAutoscaler scale pods.</p>
+          <button class="secondary" id="stressBtn" type="button">Run 500ms CPU Burst</button>
+          <div class="status-msg" id="stressStatus"></div>
+          <div class="links">
+            <a href="/healthz" target="_blank">/healthz</a>
+            <a href="/readyz" target="_blank">/readyz</a>
+            <a href="/metrics" target="_blank">/metrics</a>
+            <a href="/api/info" target="_blank">/api/info</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Recent Orders (Served by Active Pod)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Order ID</th>
+              <th>Customer</th>
+              <th>SKU</th>
+              <th>Total</th>
+              <th>Status</th>
+              <th>Handled By Pod</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function refreshDashboard() {
+      const [infoRes, ordersRes] = await Promise.all([fetch('/api/info'), fetch('/api/orders')]);
+      const info = await infoRes.json();
+      const ordersData = await ordersRes.json();
+
+      document.getElementById('healthBadge').textContent = 'Health: Ready';
+      document.getElementById('podBadge').textContent = `Pod: ${info.pod_name}`;
+      document.getElementById('versionBadge').textContent = `v${info.version} (${info.environment})`;
+      document.getElementById('totalOrders').textContent = info.summary.total_orders;
+      document.getElementById('totalRevenue').textContent = `$${info.summary.total_revenue.toFixed(2)}`;
+      document.getElementById('totalRequests').textContent = info.metrics.total_requests;
+      document.getElementById('uptime').textContent = `${info.metrics.uptime_seconds}s`;
+
+      const tbody = document.getElementById('ordersBody');
+      tbody.innerHTML = ordersData.orders.map(o => `
+        <tr>
+          <td><strong>${o.id}</strong></td>
+          <td>${o.customer_name}</td>
+          <td><code>${o.product_sku}</code></td>
+          <td>$${Number(o.total_amount).toFixed(2)}</td>
+          <td><span class="pill ${o.status}">${o.status}</span></td>
+          <td><code>${o.pod_name}</code></td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('orderForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById('orderStatus');
+      const payload = {
+        customer_name: document.getElementById('customerName').value,
+        product_sku: document.getElementById('productSku').value,
+        quantity: Number(document.getElementById('quantity').value),
+        unit_price: Number(document.getElementById('unitPrice').value)
+      };
+      const res = await fetch('/api/orders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (res.ok) {
+        statusEl.textContent = `Created ${data.order.id} on pod ${data.pod}`;
+        document.getElementById('customerName').value = '';
+        await refreshDashboard();
+      } else {
+        statusEl.textContent = `Error: ${data.error}`;
+      }
+    });
+
+    document.getElementById('stressBtn').addEventListener('click', async () => {
+      const stressEl = document.getElementById('stressStatus');
+      stressEl.textContent = 'Running CPU burst...';
+      const res = await fetch('/api/stress', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ duration_ms: 500 })
+      });
+      const data = await res.json();
+      stressEl.textContent = `Processed ${data.iterations} iterations on pod ${data.pod}`;
+      await refreshDashboard();
+    });
+
+    refreshDashboard();
+    setInterval(refreshDashboard, 5000);
+  </script>
+</body>
+</html>

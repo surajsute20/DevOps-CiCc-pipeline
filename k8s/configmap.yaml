@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: shoppulse-config
+  namespace: shoppulse
+data:
+  APP_NAME: "ShopPulse"
+  ENVIRONMENT: "production"
+  HOST: "0.0.0.0"
+  PORT: "8080"
+  DB_PATH: "/data/shoppulse.db"
+  LOG_LEVEL: "INFO"
